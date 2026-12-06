@@ -23,8 +23,8 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-s
 </head>
 <body>
 <style>
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1280px;height:720px;transform-origin:center;flex:none}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;transform:translate(-50%,-50%)}
 .slide{position:absolute;inset:0;padding:44px 56px 30px;display:none}
 .slide.on{display:block}
 h1,h2{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -312,7 +312,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='o'||e.key==='O') cycleOrder();
   else if(e.key==='f'||e.key==='F') fs();
   else if(e.key==='Home'){si=0;step=0;show();} });
-function fit(){ const k=Math.min(innerWidth/1280,(innerHeight-8)/720); document.getElementById('stage').style.transform='scale('+k+')'; }
+function fit(){ const k=Math.min(innerWidth/1280,(innerHeight-8)/720); document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+k+')'; }
 const ro=new ResizeObserver(fit); ro.observe(document.body); fit(); show();
 }
 </script>
