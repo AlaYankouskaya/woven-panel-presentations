@@ -31,7 +31,7 @@ h1,h2{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-heig
 h1{font-size:56px;max-width:900px;text-wrap:balance}
 h2{font-size:42px}
 .lede{font-size:22px;color:var(--sub);max-width:760px;margin:22px 0 0}
-.cap{font-size:19px;color:var(--sub);margin:8px 0 0;max-width:820px;min-height:28px}
+.cap{font-size:19px;color:var(--sub);margin:8px 0 0;max-width:1000px;min-height:28px}
 .pills{position:absolute;top:50px;right:56px;display:flex;gap:6px}
 .pill{font-size:15px;padding:6px 12px;border-radius:99px;background:var(--chip);color:var(--sub);white-space:nowrap}
 .pill.on{background:var(--ink);color:var(--bg)}
@@ -56,12 +56,12 @@ h2{font-size:42px}
 
 <section class="slide on" id="s-title">
   <h1>Where 109 participants looked: woven vs panel explanations</h1>
-  <p class="lede">Nine eye-tracking measures, one per slide. Each one is shown alone, then side by side, then split by the design each participant later preferred. Each dot is one participant, in the same row on every slide.</p>
+  <p class="lede">Nine eye-tracking measures, one per slide. Each one is shown Presented Alone, then Presented as Choice, then split by each participant's Final Preference. Each dot is one participant, in the same row on every slide.</p>
   <svg id="howto" width="1168" height="210" style="margin-top:18px"></svg>
   <div class="legend">
-    <span><i class="dot" style="background:var(--neu)"></i>participant (before preference is shown)</span>
-    <span><i class="dot" style="background:var(--pan)"></i>later preferred panel</span>
-    <span><i class="dot" style="background:var(--wov)"></i>later preferred woven</span>
+    <span><i class="dot" style="background:var(--neu)"></i>participant (before final preference is shown)</span>
+    <span><i class="dot" style="background:var(--pan)"></i>final preference: panel</span>
+    <span><i class="dot" style="background:var(--wov)"></i>final preference: woven</span>
   </div>
   <p class="keys">→ or click: next step · ← back · O: order within group · F: full screen</p>
 </section>
@@ -76,8 +76,8 @@ h2{font-size:42px}
 </section>
 
 <section class="slide" id="s-sum">
-  <h2>Side by side, most measures split by later preference; alone, the two groups look alike</h2>
-  <p class="cap">Group medians, <b>○</b> alone → <b>●</b> side by side: <span style="color:var(--pan);font-weight:600">preferred panel (79)</span>, <span style="color:var(--wov);font-weight:600">preferred woven (30)</span>. "14× panel" = 14 times more on panel than on woven; "23.8 ms panel" = 23.8 ms longer on panel.</p>
+  <h2>Presented as Choice, most measures split by final preference; Presented Alone, the two groups look alike</h2>
+  <p class="cap">Group medians, <b>○</b> Presented Alone → <b>●</b> Presented as Choice: <span style="color:var(--pan);font-weight:600">final preference panel (79)</span>, <span style="color:var(--wov);font-weight:600">final preference woven (30)</span>. "14× panel" = 14 times more on panel than on woven; "23.8 ms panel" = 23.8 ms longer on panel.</p>
   <svg id="sum" width="1168" height="500" style="margin-top:4px"></svg>
 </section>
 
@@ -99,11 +99,11 @@ const M = [
  {k:'Fixation frequency',t:'raw',u:'fixations/s',dp:2,neg:'more on panel',pos:'more on woven'},
  {k:'Time to first fixation',t:'log1p',neg:'sooner to woven',pos:'later to woven',sn:'sooner',sp:'later'},
  {k:'Re-entries',t:'log1p',neg:'more re-entries to panel',pos:'more re-entries to woven'}];
-const STEPS=['Alone','Side by side','By later preference','Back to alone'];
-const CAPS=['Alone: each design read on its own. One dot = one participant, comparing woven with panel.',
- 'Side by side: both designs on screen together. The axis zooms out to fit.',
- 'Side by side, split by the design each participant later preferred.',
- 'Alone again, same two groups. Dashed lines: side-by-side medians.'];
+const STEPS=['Presented Alone','Presented as Choice','Final Preference','Back to Presented Alone'];
+const CAPS=['Presented Alone: each design read on its own. One dot = one participant, comparing woven with panel.',
+ 'Presented as Choice: both designs on screen together. The axis zooms out to fit.',
+ 'Final Preference: the Presented as Choice dots, split by the design preferred at the end.',
+ 'Back to Presented Alone, same two groups. Dashed lines: Presented as Choice medians.'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const T = ms => reduce ? 0 : ms;
 const nP = D.filter(d=>d.pref==='panel').length, nW = D.length-nP;
@@ -130,7 +130,7 @@ const gGrid=svg.append('g'), gZero=svg.append('g'), gMed=svg.append('g'), gDots=
 let x=d3.scaleLinear().range([X0,X1]);
 let cur={mi:-1,step:-1,dom:null,vals:null};
 let orderMode='id';
-const ORD={id:'participant',alone:'alone value',sbs:'side-by-side value'};
+const ORD={id:'participant',alone:'Presented Alone value',sbs:'Presented as Choice value'};
 
 function ticksFor(m,dom){
   let c;
@@ -196,7 +196,7 @@ function drawMedians(mi,step,dur){
 
 function drawLabels(step,dur){
   const grouped=step>=2;
-  const data = grouped ? [['panel','Later preferred panel','n = '+nP],['woven','Later preferred woven','n = '+nW]] : [];
+  const data = grouped ? [['panel','Final preference: panel','n = '+nP],['woven','Final preference: woven','n = '+nW]] : [];
   const s=gLab.selectAll('g').data(data,d=>d[0]);
   s.exit().transition().duration(T(300)).style('opacity',0).remove();
   const e=s.enter().append('g').style('opacity',0);
@@ -233,13 +233,13 @@ function render(mi,step){
   d3.select('#cap').text(CAPS[step]);
   d3.select('#pills').selectAll('span').data(STEPS).join('span').attr('class',(d,i)=>'pill'+(i===step?' on':'')).text(d=>d);
   const tk=d3.select('#take'); tk.selectAll('*').remove(); tk.text('');
-  if(!grouped) tk.text((step===0?'Alone':'Side by side')+', median participant: '+fmt(m,L[0].v));
+  if(!grouped) tk.text((step===0?'Presented Alone':'Presented as Choice')+', median participant: '+fmt(m,L[0].v));
   else { const a=L.find(l=>l.k==='panel'), b=L.find(l=>l.k==='woven');
-    const w=step===2?'Side by side':'Alone';
-    tk.append('div').attr('class','p').text(w+', preferred panel (median): '+fmt(m,a.v));
-    tk.append('div').attr('class','w').text(w+', preferred woven (median): '+fmt(m,b.v)); }
+    const w=step===2?'Presented as Choice':'Presented Alone';
+    tk.append('div').attr('class','p').text(w+', final preference panel (median): '+fmt(m,a.v));
+    tk.append('div').attr('class','w').text(w+', final preference woven (median): '+fmt(m,b.v)); }
   const unit = m.t==='log' ? 'ratio scale; under 2× given as %' : m.t==='log1p' ? 'ratio of (x + 1); under 2× given as %' : (m.u||'raw units');
-  d3.select('#mnote').text((step===1||step===2) ? 'Open dots at the edge: never fixated woven ('+missW+') or panel ('+missP+') in any side-by-side trial' : 'Each participant\'s average on woven compared with panel ('+unit+')'+(step===0?'. Axis zoomed to the alone range.':'. Same axis as side by side.'));
+  d3.select('#mnote').text((step===1||step===2) ? 'Open dots at the edge: never fixated woven ('+missW+') or panel ('+missP+') in any Presented as Choice trial' : 'Each participant\'s average on woven compared with panel ('+unit+')'+(step===0?'. Axis zoomed to the Presented Alone range.':'. Same axis as Presented as Choice.'));
   cur={mi,step,dom,vals};
 }
 
@@ -247,8 +247,8 @@ function render(mi,step){
 const tip=d3.select('#tip');
 function tipOn(ev,d){ const m=M[cur.mi], st=document.getElementById('stage').getBoundingClientRect(), k=st.width/1280;
   const sv = d.s[cur.mi]==null ? 'never fixated '+d.miss : fmt(m,d.s[cur.mi]);
-  const pref = cur.step>=2 ? '<br>later preferred '+d.pref : '';
-  tip.html('Participant '+(+d.id)+pref+'<br>alone: '+fmt(m,d.a[cur.mi])+'<br>side by side: '+sv)
+  const pref = cur.step>=2 ? '<br>final preference: '+d.pref : '';
+  tip.html('Participant '+(+d.id)+pref+'<br>Presented Alone: '+fmt(m,d.a[cur.mi])+'<br>Presented as Choice: '+sv)
      .style('left',((ev.clientX-st.left)/k+14)+'px').style('top',((ev.clientY-st.top)/k-10)+'px').style('opacity',1); }
 function tipOff(){ tip.style('opacity',0); }
 
@@ -269,7 +269,7 @@ function drawSummary(){
   M.forEach((m,mi)=>{
     const g=s.append('g').attr('transform',`translate(${(mi%3)*cw},${Math.floor(mi/3)*ch})`);
     const rows=['panel','woven'].map(p=>{ const G=D.filter(d=>d.pref===p); return {p,a:med(G.map(d=>d.a[mi])),s:med(G.map(d=>d.s[mi]))}; });
-    const mx=d3.max(rows.flatMap(r=>[r.a,r.s]),Math.abs)*1.15||1;
+    const mx=d3.max(rows.flatMap(r=>[r.a,r.s]),Math.abs)*1.9||1;
     const xs=d3.scaleLinear().domain([-mx,mx]).range([70,cw-70]);
     g.append('text').attr('x',xs(-mx)-50).attr('y',22).style('font-size','18px').style('font-weight',600).style('fill','var(--ink)').text(m.k);
     g.append('line').attr('x1',xs(0)).attr('x2',xs(0)).attr('y1',34).attr('y2',126).style('stroke','var(--ink)');
